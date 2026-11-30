@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClauseCheck — Plain-Language Contract Checker</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📄</text></svg>"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <h1>ClauseCheck</h1>
+        <p class="subtitle">
+          Spot risky or unusual clauses in plain English before you sign.
+        </p>
+      </header>
+
+      <section class="input-card">
+        <div class="field-group">
+          <label for="doc_type">Document type</label>
+          <select id="doc_type">
+            <option value="rental">Rental agreement</option>
+            <option value="job">Job or internship contract</option>
+            <option value="website">Website or app terms</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="text">Paste contract text</label>
+          <textarea
+            id="text"
+            rows="10"
+            placeholder="Paste your lease, job offer, or terms of service here..."
+          ></textarea>
+          <p class="status-text">
+            Please don't paste personal details such as ID numbers or home
+            addresses. Your text is sent to an AI service to be analyzed and is
+            not saved by this app.
+          </p>
+        </div>
+
+        <div class="actions">
+          <button id="check_button" type="button">Check Contract</button>
+          <button id="example_button" type="button" class="secondary-btn">
+            Try an example
+          </button>
+          <button id="clear_button" type="button" class="secondary-btn">
+            Clear
+          </button>
+        </div>
+
+        <p id="status" class="status-text" role="status"></p>
+      </section>
+
+      <section id="results" class="results-container hidden">
+        <div id="summary_box" class="summary-box hidden">
+          <h2>Key Takeaways</h2>
+          <ul id="top_points_list"></ul>
+        </div>
+
+        <div class="findings-header">
+          <h2 id="findings_title">Flagged Clauses</h2>
+          <span id="sentence_badge" class="meta-badge"></span>
+        </div>
+
+        <div id="findings_list" class="findings-list"></div>
+
+        <details id="notes_panel" class="notes-panel hidden">
+          <summary>Validation &amp; Filter Notes</summary>
+          <ul id="notes_list"></ul>
+        </details>
+      </section>
+
+      <footer class="disclaimer">
+        <strong>Not legal advice:</strong> ClauseCheck highlights common red and
+        yellow flags using AI to help you ask better questions. Laws vary by
+        location—consult a qualified legal professional for formal legal advice.
+      </footer>
+    </main>
+
+    <script src="/static/script.js"></script>
+  </body>
+</html>
