@@ -38,6 +38,50 @@ def is_new_section_line(line):
         return True
     return is_heading_line(line)
 
+def split_with_locations(text):
+    # Returns [{"text": "...", "line": 4, "section": "2. Working Hours"}, ...]
+    paragraphs = []
+    current_section = ""
+
+    for line_idx, raw_line in enumerate(text.splitlines(), start=1):
+        line = raw_line.strip()
+        if line == "":
+            continue
+
+        if is_heading_line(line):
+            current_section = line
+
+        if (
+            len(paragraphs) > 0
+            and not paragraphs[-1]["text"].rstrip("\"')\u201d\u2019").endswith((".", "!", "?", ":"))
+            and not is_heading_line(paragraphs[-1]["text"])
+            and not is_new_section_line(line)
+        ):
+            paragraphs[-1]["text"] += " " + line
+        else:
+            paragraphs.append({
+                "text": line,
+                "line": line_idx,
+                "section": current_section,
+            })
+
+    results = []
+    for para in paragraphs:
+        pieces = re.split(r'(?<=[.!?])\s+(?=[A-Z"(])', para["text"])
+        for piece in pieces:
+            piece = piece.strip()
+            if len(piece.split()) < 3:
+                continue
+            if piece.isupper() and len(piece.split()) < 8:
+                continue
+            if looks_like_heading(piece):
+                continue
+            results.append({
+                "text": piece,
+                "line": para["line"],
+                "section": para["section"],
+            })
+    return results
 
 def split_into_sentences(text):
     # Step 1: join wrapped lines inside a paragraph (for example from PDFs)

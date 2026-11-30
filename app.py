@@ -2,7 +2,7 @@
 from flask import Flask, send_from_directory, request, jsonify
 from dotenv import load_dotenv
 
-from splitter import split_into_sentences, number_text
+from splitter import split_into_sentences, split_with_locations, number_text
 from prompts import build_prompt
 from ai_client import ask_ai
 from validator import clean_findings
@@ -44,7 +44,8 @@ def check():
         return jsonify({"error": "That text is too long. Please paste a smaller part (up to about 6,000 words)."}), 400
 
     # 3. Split into numbered sentences
-    sentences = split_into_sentences(text)
+    locations = split_with_locations(text)
+    sentences = [item["text"] for item in locations]
     if len(sentences) == 0:
         return jsonify({"error": "We could not find any sentences in that text."}), 400
     if len(sentences) > MAX_SENTENCES:
@@ -64,6 +65,7 @@ def check():
     # 6. Send everything back to the page
     return jsonify({
         "sentences": sentences,
+        "locations": locations,
         "top_points": result["top_points"],
         "findings": result["findings"],
         "removed": removed,
