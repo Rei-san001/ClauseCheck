@@ -9,6 +9,8 @@ const topPointsList = document.getElementById("top_points_list");
 const findingsTitle = document.getElementById("findings_title");
 const sentenceBadge = document.getElementById("sentence_badge");
 const findingsList = document.getElementById("findings_list");
+const docPreviewBox = document.getElementById("doc_preview_box");
+const docPreviewContent = document.getElementById("doc_preview_content");
 const notesPanel = document.getElementById("notes_panel");
 const notesList = document.getElementById("notes_list");
 
@@ -81,11 +83,33 @@ button.addEventListener("click", async function () {
   button.disabled = false;
 });
 
+function jumpToSentence(sentenceId) {
+  const target = document.getElementById("doc-sent-" + sentenceId);
+  if (!target) return;
+
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  target.classList.remove("flash-focus");
+  void target.offsetWidth;
+  target.classList.add("flash-focus");
+
+  setTimeout(() => {
+    target.classList.remove("flash-focus");
+  }, 1600);
+}
+
 function renderResults(data) {
   const sentences = Array.isArray(data.sentences) ? data.sentences : [];
+  const locations = Array.isArray(data.locations) ? data.locations : [];
   const findings = Array.isArray(data.findings) ? data.findings : [];
   const topPoints = Array.isArray(data.top_points) ? data.top_points : [];
   const notes = Array.isArray(data.notes) ? data.notes : [];
+
+  const colorBySentenceId = {};
+  findings.forEach((f) => {
+    if (f.sentence_id) {
+      colorBySentenceId[f.sentence_id] = f.color === "red" ? "red" : "yellow";
+    }
+  });
 
   sentenceBadge.textContent =
     sentences.length +
@@ -121,7 +145,12 @@ function renderResults(data) {
       const colorClass = item.color === "red" ? "red" : "yellow";
       card.className = "risk-card " + colorClass;
 
-      // Badges row
+      const loc = locations[item.sentence_id - 1];
+
+      // Header row: badges on left, Locate button on right
+      const headerRow = document.createElement("div");
+      headerRow.className = "card-header-row";
+
       const badges = document.createElement("div");
       badges.className = "card-badges";
 
@@ -138,6 +167,15 @@ function renderResults(data) {
         badges.appendChild(catBadge);
       }
 
+      if (loc && loc.line) {
+        const locBadge = document.createElement("span");
+        locBadge.className = "badge badge-location";
+        locBadge.textContent = loc.section
+          ? "Line " + loc.line + " • " + loc.section
+          : "Line " + loc.line;
+        badges.appendChild(locBadge);
+      }
+
       if (item.unsure) {
         const unsureBadge = document.createElement("span");
         unsureBadge.className = "badge badge-unsure";
@@ -145,7 +183,20 @@ function renderResults(data) {
         badges.appendChild(unsureBadge);
       }
 
-      card.appendChild(badges);
+      headerRow.appendChild(badges);
+
+      if (sentences[item.sentence_id - 1]) {
+        const locateBtn = document.createElement("button");
+        locateBtn.type = "button";
+        locateBtn.className = "locate-btn";
+        locateBtn.textContent = "Locate in text ↓";
+        locateBtn.addEventListener("click", () =>
+          jumpToSentence(item.sentence_id),
+        );
+        headerRow.appendChild(locateBtn);
+      }
+
+      card.appendChild(headerRow);
 
       // Original sentence quote
       const originalText = sentences[item.sentence_id - 1];
@@ -185,7 +236,29 @@ function renderResults(data) {
     });
   }
 
-  // 3. Validation notes (collapsible)
+  // 3. Highlighted Full Document Preview
+  docPreviewContent.innerHTML = "";
+  if (sentences.length > 0) {
+    sentences.forEach((sentenceText, idx) => {
+      const sid = idx + 1;
+      const span = document.createElement("span");
+      span.id = "doc-sent-" + sid;
+      span.className = "doc-sentence";
+
+      const highlightColor = colorBySentenceId[sid];
+      if (highlightColor) {
+        span.classList.add("highlight-" + highlightColor);
+      }
+
+      span.textContent = "[" + sid + "] " + sentenceText + " ";
+      docPreviewContent.appendChild(span);
+    });
+    docPreviewBox.classList.remove("hidden");
+  } else {
+    docPreviewBox.classList.add("hidden");
+  }
+
+  // 4. Validation notes (collapsible)
   notesList.innerHTML = "";
   if (notes.length > 0) {
     notes.forEach((note) => {
