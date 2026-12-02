@@ -52,22 +52,20 @@ Instead of presenting unverified legal conclusions, ClauseCheck focuses on helpi
 
 ## 4. Live Demo
 
-**Application:** https://clausecheck-okff.onrender.com/
+**Live Application:** https://clausecheck-okff.onrender.com/
 
-Try the application directly in your browser without installing anything.
+Try the application directly in your browser without installing anything (hosted on Render's free tier — if the page takes ~30 seconds on the first load, it is waking up from sleep).
 
 ### How to Use
 
 1. Open the ClauseCheck web application.
-2. Select a document type: Rental, Job/Internship, or Website/App Terms.
-3. Paste the agreement text into the input field.
-4. Alternatively, select **Try an example** to load sample text.
-5. Click **Check Contract**.
-6. Review the key takeaways and flagged clauses.
-7. Read the explanations and suggested questions.
-8. Use the highlighted document preview to locate relevant sentences.
+2. Select a document type: **Rental**, **Job/Internship**, or **Website/App Terms**.
+3. Paste the agreement text into the input field, or click **Try an example** to load sample text instantly.
+4. Click **Check Contract**.
+5. Review the Key Takeaways and Flagged Clauses (with exact line numbers, plain-English explanations, and **"What to ask for instead"** questions).
+6. Click **Locate in text ↓** on any card to jump directly to that highlighted sentence in the **Highlighted Document** preview below.
 
-For privacy, avoid submitting sensitive personal information such as identification numbers, financial details, or residential addresses.
+**Privacy & Disclaimer: Avoid submitting sensitive personal information such as identification numbers, financial details, or residential addresses. ClauseCheck provides plain-language guidance to help you ask better questions and is not formal legal advice.**
 
 ## 5. Technologies Used
 
@@ -101,4 +99,5 @@ Everyday Consumers spotting hidden auto-renewals, data-selling licenses, and lia
 4. Copy `.env.example` to `.env` and add your key
 5. Start: `python app.py`
 6. Open http://127.0.0.1:5000
+
 The ClauseCheck application should now be running locally.
